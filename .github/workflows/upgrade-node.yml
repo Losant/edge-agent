@@ -33,7 +33,7 @@ jobs:
             --repo "${{ github.repository }}" \
             --state open \
             --json headRefName \
-            --jq '[.[] | select(.headRefName | startswith("automation/upgrade-node-pnpm-"))] | length')
+            --jq '[.[] | select(.headRefName | startswith("automatic-upgrades"))] | length')
           if [ "$COUNT" != "0" ]; then
             echo "Upgrade PR already open — skipping"
             echo "skip=true" >> "$GITHUB_OUTPUT"
@@ -54,6 +54,7 @@ jobs:
       new_node_version: ${{ steps.upgrade.outputs.new_node_version }}
       new_pnpm: ${{ steps.upgrade.outputs.new_pnpm }}
       notes: ${{ steps.upgrade.outputs.notes }}
+      has_changes: ${{ steps.upgrade.outputs.has_changes }}
 
     steps:
       # tag v6.0.2
@@ -104,7 +105,7 @@ jobs:
 
   open-pr:
     needs: upgrade
-    if: needs.upgrade.outputs.new_node_version != '' || needs.upgrade.outputs.new_pnpm != ''
+    if: needs.upgrade.outputs.has_changes != 'false'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -135,11 +136,16 @@ jobs:
           LATEST_NODE: ${{ needs.upgrade.outputs.new_node_version }}
           NEW_PNPM: ${{ needs.upgrade.outputs.new_pnpm }}
         run: |
-          BRANCH="automation/upgrade-node-pnpm-$(date -u +%Y%m%d)"
-          PARTS=()
-          [ -n "$LATEST_NODE" ] && PARTS+=("Node to $LATEST_NODE")
-          [ -n "$NEW_PNPM" ] && PARTS+=("pnpm to $NEW_PNPM")
-          TITLE="chore: upgrade ${PARTS[0]}${PARTS[1]:+ and ${PARTS[1]}}"
+          BRANCH="automatic-upgrades"
+          UPGRADED=""
+          if [ -n "$LATEST_NODE" ]; then
+            UPGRADED="node"
+          fi
+          if [ -n "$NEW_PNPM" ]; then
+            UPGRADED="${UPGRADED:+$UPGRADED, }pnpm"
+          fi
+          UPGRADED="${UPGRADED:+$UPGRADED, }dependencies"
+          TITLE="chore automatic upgrades: $UPGRADED"
           echo "BRANCH=$BRANCH" >> "$GITHUB_ENV"
           echo "TITLE=$TITLE" >> "$GITHUB_ENV"
 
