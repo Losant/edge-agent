@@ -18,10 +18,10 @@
     "./test/*.js": "./test/*.js"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.1169.0",
-    "@aws-sdk/lib-storage": "^3.1169.0",
-    "@aws-sdk/s3-presigned-post": "^3.1169.0",
-    "@aws-sdk/s3-request-presigner": "^3.1169.0",
+    "@aws-sdk/client-s3": "^3.1179.0",
+    "@aws-sdk/lib-storage": "^3.1179.0",
+    "@aws-sdk/s3-presigned-post": "^3.1179.0",
+    "@aws-sdk/s3-request-presigner": "^3.1179.0",
     "@azure/storage-blob": "12.27.0",
     "@google-cloud/storage": "^9.0.0",
     "axios": "^1.21.1",
@@ -29,7 +29,7 @@
     "csv-parse": "^7.0.3",
     "csv-stringify": "^6.9.0",
     "error": "^7.2.1",
-    "fast-jwt": "^6.3.6",
+    "fast-jwt": "^6.3.7",
     "fs-extra": "^11.4.1",
     "google-auth-library": "^11.3.4",
     "is-base64": "^1.1.0",

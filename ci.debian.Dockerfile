@@ -4,7 +4,7 @@ ENV CI="true" \
   PNPM_HOME="/pnpm"
 
 ENV PATH="$PNPM_HOME/bin:$PATH"
-ENV PNPM_VERSION=12.21.0
+ENV PNPM_VERSION=12.23.0
 
 RUN npx get-pnpm
 
