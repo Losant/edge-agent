@@ -28,7 +28,6 @@ RUN pnpm install --prod --frozen-lockfile
 RUN node third-party-licenses.js /deploy
 
 WORKDIR /deploy
-RUN pwd && ls -la
 RUN pnpm --config.block-exotic-subdeps=false rebuild classic-level
 RUN rm -rf pnpm-lock.yaml pnpm-workspace.yaml scripts
 
