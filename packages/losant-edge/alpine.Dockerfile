@@ -16,7 +16,7 @@ ARG TARGETARCH
 RUN npx get-pnpm
 ENV PNPM_CONFIG_PYTHON_EXECUTABLE=/usr/bin/python3
 RUN pnpm deploy \
-  --trust-lockfile
+  --trust-lockfile \
   --filter-prod=losant-edge \
   --os=linux \
   --cpu=$([ "$TARGETARCH" = "arm64" ] && echo arm64 || echo x64) \
