@@ -42,7 +42,7 @@ RUN pnpm install --prod --frozen-lockfile
 RUN node third-party-licenses.js /deploy
 
 WORKDIR /deploy
-RUN pnpm rebuild classic-level
+RUN pnpm rebuild --trust-lockfile classic-level
 RUN rm -rf pnpm-lock.yaml pnpm-workspace.yaml scripts
 
 # ok, now that things are built and installed, lets make the actual docker image
