@@ -1,10 +1,10 @@
-FROM node:26.13.1-trixie
+FROM node:26.14.0-trixie
 
 ENV CI="true" \
   PNPM_HOME="/pnpm"
 
 ENV PATH="$PNPM_HOME/bin:$PATH"
-ENV PNPM_VERSION=12.21.0
+ENV PNPM_VERSION=12.25.1
 
 RUN npx get-pnpm
 
