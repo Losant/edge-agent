@@ -29,6 +29,7 @@ RUN NODE_VERSION=$(python3 -c "import json; print(json.load(open('./package.json
 RUN npx get-pnpm
 ENV PNPM_CONFIG_PYTHON_EXECUTABLE=/usr/bin/python3
 RUN pnpm deploy \
+  --trust-lockfile \
   --filter-prod=losant-edge \
   --os=linux \
   --cpu=$([ "$TARGETARCH" = "arm64" ] && echo arm64 || echo x64) \
