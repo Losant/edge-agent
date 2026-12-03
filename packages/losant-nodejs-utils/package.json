@@ -18,10 +18,10 @@
     "./test/*.js": "./test/*.js"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.1182.0",
-    "@aws-sdk/lib-storage": "^3.1182.0",
-    "@aws-sdk/s3-presigned-post": "^3.1182.0",
-    "@aws-sdk/s3-request-presigner": "^3.1182.0",
+    "@aws-sdk/client-s3": "^3.1184.0",
+    "@aws-sdk/lib-storage": "^3.1184.0",
+    "@aws-sdk/s3-presigned-post": "^3.1184.0",
+    "@aws-sdk/s3-request-presigner": "^3.1184.0",
     "@azure/storage-blob": "12.27.0",
     "@google-cloud/storage": "^9.0.0",
     "axios": "^1.21.1",
