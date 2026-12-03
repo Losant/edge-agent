@@ -46,7 +46,7 @@ describe('AzureBlobStorageGetNode', () => {
 
     node.isDownloadURL = true;
     const result = await node.run({}, {});
-    result[1].out.value.should.deepEqual('https://test.blob.core.windows.net/bingo/test.txt?sv=2025-05-05&spr=https&st=1970-01-01T00%3A00%3A00Z&se=1970-01-08T00%3A00%3A00Z&sr=b&sp=r&sig=zCQJuZYF2F8HIgKtvsLH5KVYyqdRbpP2K7njWcmIV%2Bw%3D');
+    result[1].out.value.should.deepEqual('https://test.blob.core.windows.net/bingo/test.txt?sv=2026-10-06&spr=https&st=1970-01-01T00%3A00%3A00Z&se=1970-01-08T00%3A00%3A00Z&sr=b&sp=r&sig=YbGUiyiHhOaQGV2ikPoZTdli84lJZ5K%2Ff1PuvJV9N%2Bw%3D');
   });
 
   it('Should ignore encoding when getting link', async () => {
@@ -64,7 +64,7 @@ describe('AzureBlobStorageGetNode', () => {
         etag: '"0x8DA3F36973DFD7C"',
         fileSize: 11
       },
-      value: 'https://test.blob.core.windows.net/bingo/test.txt?sv=2025-05-05&spr=https&st=1970-01-01T00%3A00%3A00Z&se=1970-01-08T00%3A00%3A00Z&sr=b&sp=r&sig=zCQJuZYF2F8HIgKtvsLH5KVYyqdRbpP2K7njWcmIV%2Bw%3D'
+      value: 'https://test.blob.core.windows.net/bingo/test.txt?sv=2026-10-06&spr=https&st=1970-01-01T00%3A00%3A00Z&se=1970-01-08T00%3A00%3A00Z&sr=b&sp=r&sig=YbGUiyiHhOaQGV2ikPoZTdli84lJZ5K%2Ff1PuvJV9N%2Bw%3D'
     });
   });
 

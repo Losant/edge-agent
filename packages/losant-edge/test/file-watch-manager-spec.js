@@ -298,7 +298,6 @@ describe('Edge File Watch Manager', function() {
     await fs.remove(path.resolve(tempDirPath, 'a', 'hello.txt'));
     await fs.remove(path.resolve(tempDirPath, 'a'));
     await waitForTriggerCount(6);
-    // on arm the file and directory removed triggers are reversed order
     const expectedTriggers = [
       FiredTrigger({
         triggerId: 'anId1',
@@ -387,46 +386,56 @@ describe('Edge File Watch Manager', function() {
             }
           }
         }
-      }),
-      FiredTrigger({
-        triggerId: 'anId1',
-        triggerType: 'fileWatch',
-        payload: {
-          time: triggers[4].payload.time,
-          data: {
-            event: 'directoryRemoved',
-            fullPath: path.resolve(tempDirPath, 'a'),
-            pathParts: {
-              dir: tempDirPath,
-              base: 'a',
-              ext: '',
-              name: 'a'
-            },
-            stats: {}
-          }
-        }
-      }),
-      FiredTrigger({
-        triggerId: 'anId1',
-        triggerType: 'fileWatch',
-        payload: {
-          time: triggers[5].payload.time,
-          data: {
-            event: 'fileRemoved',
-            fullPath: path.resolve(tempDirPath, 'a', 'hello.txt'),
-            pathParts: {
-              dir: path.resolve(tempDirPath, 'a'),
-              base: 'hello.txt',
-              ext: '.txt',
-              name: 'hello'
-            },
-            stats: {}
-          }
-        }
       })
     ];
-    validateTriggers(expectedTriggers);
+    // the directoryRemoved/fileRemoved pair can fire in either order depending on the fs watcher backend,
+    // so match them by event type instead of hardcoding their position
+    for (let i = 0; i < expectedTriggers.length; i++) {
+      triggers[i].should.deepEqual(expectedTriggers[i]);
+    }
 
+    const removalTriggers = triggers.slice(4);
+    removalTriggers.map((trigger) => trigger.payload.data.event).sort()
+      .should.deepEqual(['directoryRemoved', 'fileRemoved']);
+    const directoryRemovedTrigger = removalTriggers.find((trigger) => trigger.payload.data.event === 'directoryRemoved');
+    const fileRemovedTrigger = removalTriggers.find((trigger) => trigger.payload.data.event === 'fileRemoved');
+
+    directoryRemovedTrigger.should.deepEqual(FiredTrigger({
+      triggerId: 'anId1',
+      triggerType: 'fileWatch',
+      payload: {
+        time: directoryRemovedTrigger.payload.time,
+        data: {
+          event: 'directoryRemoved',
+          fullPath: path.resolve(tempDirPath, 'a'),
+          pathParts: {
+            dir: tempDirPath,
+            base: 'a',
+            ext: '',
+            name: 'a'
+          },
+          stats: {}
+        }
+      }
+    }));
+    fileRemovedTrigger.should.deepEqual(FiredTrigger({
+      triggerId: 'anId1',
+      triggerType: 'fileWatch',
+      payload: {
+        time: fileRemovedTrigger.payload.time,
+        data: {
+          event: 'fileRemoved',
+          fullPath: path.resolve(tempDirPath, 'a', 'hello.txt'),
+          pathParts: {
+            dir: path.resolve(tempDirPath, 'a'),
+            base: 'hello.txt',
+            ext: '.txt',
+            name: 'hello'
+          },
+          stats: {}
+        }
+      }
+    }));
   });
 
   it('should trigger on file watch events with globs for *.js', async () => {
