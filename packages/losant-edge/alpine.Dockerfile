@@ -1,4 +1,4 @@
-FROM node:26.13.1-alpine3.24 AS builder
+FROM node:26.14.0-alpine3.24 AS builder
 
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME/bin:$PATH"
@@ -16,6 +16,7 @@ ARG TARGETARCH
 RUN npx get-pnpm
 ENV PNPM_CONFIG_PYTHON_EXECUTABLE=/usr/bin/python3
 RUN pnpm deploy \
+  --trust-lockfile \
   --filter-prod=losant-edge \
   --os=linux \
   --cpu=$([ "$TARGETARCH" = "arm64" ] && echo arm64 || echo x64) \
@@ -28,11 +29,11 @@ RUN pnpm install --prod --frozen-lockfile
 RUN node third-party-licenses.js /deploy
 
 WORKDIR /deploy
-RUN pnpm rebuild classic-level
+RUN pnpm rebuild --trust-lockfile classic-level
 RUN rm -rf pnpm-lock.yaml pnpm-workspace.yaml scripts
 
 # ok, now that things are built and installed, lets make the actual docker image
-FROM node:26.13.1-alpine3.24
+FROM node:26.14.0-alpine3.24
 ARG ROLLBAR_KEY
 VOLUME /data
 EXPOSE $WEBSERVER_PORT_DEFAULT
