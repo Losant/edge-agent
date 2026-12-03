@@ -197,8 +197,12 @@ jobs:
           BODY="## Automated Node.js Version Upgrade
 
           | | Before | After |
-          |---|---|---|
+          |---|---|---|"
+
+          if [ -n "$LATEST_NODE" ]; then
+            BODY="$BODY
           | Node.js | \`$CURRENT_NODE\` | \`$LATEST_NODE\` |"
+          fi
 
           if [ -n "$NEW_PNPM" ]; then
             BODY="$BODY
