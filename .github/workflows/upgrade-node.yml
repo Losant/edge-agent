@@ -98,8 +98,18 @@ jobs:
         run: |
           echo "name=${BRANCH:-automatic-upgrades}" >> "$GITHUB_OUTPUT"
 
-      - name: Setup and install
-        uses: ./.github/actions/setup-and-install
+      - name: Setup pnpm
+        # tag v3.1.2
+        uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e
+        with:
+          require-lockfile: true
+          node-version-file: '.node-version'
+
+      - name: Install dependencies
+        run: |
+          pnpm install --frozen-lockfile
+          (cd scripts && pnpm install --frozen-lockfile)
+
       - name: Resolve Node major version
         id: major
         env:
