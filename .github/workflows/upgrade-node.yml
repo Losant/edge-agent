@@ -218,6 +218,8 @@ jobs:
           fi
 
           BODY="$BODY
+
+          
           Review the lock file changes, run tests, and merge when ready."
 
           {
