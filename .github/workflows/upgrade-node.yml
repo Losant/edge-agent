@@ -3,11 +3,32 @@ name: Upgrade Node.js Version
 on:
   schedule:
     - cron: '0 9 * * 1' # Every Monday 9 AM UTC
+  pull_request:
+    types: ['opened', 'reopened', 'synchronize']
+    paths:
+      - '.github/workflows/upgrade-node.yml'
   workflow_dispatch:
     inputs:
       node_major_version:
         description: 'Node major version to check for upgrades (defaults to the major in .node-version)'
         required: false
+        default: '26'
+      pnpm_major_version:
+        description: 'Pnpm major version to check for upgrades (default to the major in package.json)'
+        required: false
+        default: '12'
+      pnpm_release_version:
+        description: 'Pnpm release version latest (default) or next'
+        required: false
+        default: 'latest'
+      upgrade_to_latest:
+        description: 'Upgrades ALL packages to the latest version despite the package.json'
+        required: false
+        default: false
+      branch:
+        description: 'The branch to apply this action to'
+        required: false
+        default: ''
 
 concurrency:
   group: upgrade-node-pnpm
@@ -28,7 +49,14 @@ jobs:
         id: check
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: ${{ inputs.branch }}
         run: |
+          if [ -n "$BRANCH" ]; then
+            echo "Branch '$BRANCH' explicitly provided — skipping existing-PR search"
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
           COUNT=$(gh pr list \
             --repo "${{ github.repository }}" \
             --state open \
@@ -45,28 +73,36 @@ jobs:
     needs: check
     if: needs.check.outputs.skip == 'false'
     runs-on: ubuntu-latest
-    # Runs package install scripts, so it gets a read-only token and no app token.
     permissions:
-      contents: read
+      contents: write
     outputs:
+      branch: ${{ steps.branch.outputs.name }}
+      title: ${{ steps.commit.outputs.title }}
       current_node: ${{ steps.upgrade.outputs.current_node }}
       current_pnpm: ${{ steps.upgrade.outputs.current_pnpm }}
       new_node_version: ${{ steps.upgrade.outputs.new_node_version }}
       new_pnpm: ${{ steps.upgrade.outputs.new_pnpm }}
-      notes: ${{ steps.upgrade.outputs.notes }}
       has_changes: ${{ steps.upgrade.outputs.has_changes }}
+      notes: ${{ steps.upgrade.outputs.notes }}
 
     steps:
-      # tag v6.0.2
+      # tag v4.0.0
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          persist-credentials: false
+          ref: ${{ inputs.branch || github.ref }}
 
-      # tag v5.0.0
+      - name: Resolve target branch
+        id: branch
+        env:
+          BRANCH: ${{ inputs.branch }}
+        run: |
+          echo "name=${BRANCH:-automatic-upgrades}" >> "$GITHUB_OUTPUT"
+
       - name: Setup pnpm
         # tag v3.1.2
         uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e
         with:
+          install: false
           require-lockfile: true
           node-version-file: '.node-version'
 
@@ -79,64 +115,40 @@ jobs:
         id: major
         env:
           NODE_MAJOR_INPUT: ${{ inputs.node_major_version }}
+          PNPM_MAJOR_INPUT: ${{ inputs.pnpm_major_version }}
         run: |
           NODE_MAJOR="${NODE_MAJOR_INPUT:-$(cut -d. -f1 .node-version)}"
           echo "node_major=${NODE_MAJOR#v}" >> "$GITHUB_OUTPUT"
 
+          PNPM_VERSION="$(node -p "require('./package.json').packageManager" | cut -d@ -f2)"
+          PNPM_MAJOR="${PNPM_MAJOR_INPUT:-$(cut -d. -f1 <<< "$PNPM_VERSION")}"
+          echo "pnpm_major=${PNPM_MAJOR#v}" >> "$GITHUB_OUTPUT"
       - name: Run Node upgrade
         id: upgrade
         uses: Losant/losant-vex-tools/auto-upgrade-node@main
         with:
           node_major_version: ${{ steps.major.outputs.node_major }}
+          pnpm_major_version: ${{ steps.major.outputs.pnpm_major }}
+          pnpm_release_channel: ${{ inputs.pnpm_release_version || 'latest' }}
+          upgrade_to_latest: ${{ inputs.upgrade_to_latest }}
           project_dirs: 'scripts'
 
-      - name: Save upgrade diff
-        if: steps.upgrade.outputs.new_node_version != '' || steps.upgrade.outputs.new_pnpm != ''
-        run: git diff --binary > upgrade.patch
-
-      - name: Upload upgrade diff
-        if: steps.upgrade.outputs.new_node_version != '' || steps.upgrade.outputs.new_pnpm != ''
-        # tag v4.6.2
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: upgrade-patch
-          path: upgrade.patch
-          retention-days: 1
-
-  open-pr:
-    needs: upgrade
-    if: needs.upgrade.outputs.has_changes != 'false'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      pull-requests: write
-
-    steps:
-      # tag v6.0.2
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-
-      - name: Download upgrade diff
-        # tag v4.3.0
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          name: upgrade-patch
-
-      - name: Apply upgrade diff
+      - name: Checkout upgrade branch
+        if: inputs.branch == '' && steps.upgrade.outputs.has_changes != 'false'
+        env:
+          BRANCH: ${{ steps.branch.outputs.name }}
         run: |
-          git apply upgrade.patch
-          rm upgrade.patch
-
-      - name: Configure git
-        run: |
-          git config user.email "automation@losant.com"
-          git config user.name "Losant Automation"
+          git push origin --delete "$BRANCH" || true
+          git checkout -b "$BRANCH"
 
       - name: Commit and push
+        id: commit
+        if: steps.upgrade.outputs.has_changes != 'false'
         env:
-          LATEST_NODE: ${{ needs.upgrade.outputs.new_node_version }}
-          NEW_PNPM: ${{ needs.upgrade.outputs.new_pnpm }}
+          BRANCH: ${{ steps.branch.outputs.name }}
+          LATEST_NODE: ${{ steps.upgrade.outputs.new_node_version }}
+          NEW_PNPM: ${{ steps.upgrade.outputs.new_pnpm }}
         run: |
-          BRANCH="automatic-upgrades"
           UPGRADED=""
           if [ -n "$LATEST_NODE" ]; then
             UPGRADED="node"
@@ -146,18 +158,26 @@ jobs:
           fi
           UPGRADED="${UPGRADED:+$UPGRADED, }dependencies"
           TITLE="chore automatic upgrades: $UPGRADED"
-          echo "BRANCH=$BRANCH" >> "$GITHUB_ENV"
-          echo "TITLE=$TITLE" >> "$GITHUB_ENV"
 
-          git push origin --delete "$BRANCH" || true
-          git checkout -b "$BRANCH"
+          git config user.email "automation@losant.com"
+          git config user.name "Losant Automation"
           git add .
-          git commit -m "$TITLE"
+          git commit -n -m "$TITLE"
           git push -u origin "$BRANCH"
 
-      - name: Open pull request
+          echo "title=$TITLE" >> "$GITHUB_OUTPUT"
+
+  open-pr:
+    needs: upgrade
+    if: inputs.branch == '' && needs.upgrade.outputs.has_changes != 'false'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+
+    steps:
+      - name: Build PR body
+        id: pr
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           LATEST_NODE: ${{ needs.upgrade.outputs.new_node_version }}
           CURRENT_NODE: ${{ needs.upgrade.outputs.current_node }}
           CURRENT_PNPM: ${{ needs.upgrade.outputs.current_pnpm }}
@@ -174,26 +194,48 @@ jobs:
           ... (truncated — see the full output in the run log: $RUN_URL)"
           fi
 
-          {
-            echo "## Automated Node.js Version Upgrade"
-            echo
-            echo "| | Before | After |"
-            echo "|---|---|---|"
-            [ -n "$LATEST_NODE" ] && echo "| Node.js | \`$CURRENT_NODE\` | \`$LATEST_NODE\` |"
-            [ -n "$NEW_PNPM" ] && echo "| pnpm | \`$CURRENT_PNPM\` | \`$NEW_PNPM\` |"
-            if [ -n "$NOTES" ]; then
-              echo
-              echo "## Notes"
-              echo
-              echo "$NOTES"
-            fi
-            echo
-            echo "Review the lock file changes, run tests, and merge when ready."
-          } > pr-body.md
+          BODY="## Automated Node.js Version Upgrade
 
+          | | Before | After |
+          |---|---|---|"
+
+          if [ -n "$LATEST_NODE" ]; then
+            BODY="$BODY
+          | Node.js | \`$CURRENT_NODE\` | \`$LATEST_NODE\` |"
+          fi
+
+          if [ -n "$NEW_PNPM" ]; then
+            BODY="$BODY
+          | pnpm | \`$CURRENT_PNPM\` | \`$NEW_PNPM\` |"
+          fi
+
+          if [ -n "$NOTES" ]; then
+            BODY="$BODY
+
+          ## Notes
+
+          $NOTES"
+          fi
+
+          BODY="$BODY
+          Review the lock file changes, run tests, and merge when ready."
+
+          {
+            echo "body<<UPGRADE_PR_BODY_EOF"
+            echo "$BODY"
+            echo "UPGRADE_PR_BODY_EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Open upgrade PR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TITLE: ${{ needs.upgrade.outputs.title }}
+          BODY: ${{ steps.pr.outputs.body }}
+          BRANCH: ${{ needs.upgrade.outputs.branch }}
+        run: |
           gh pr create \
             --repo "${{ github.repository }}" \
             --title "$TITLE" \
-            --body-file pr-body.md \
+            --body "$BODY" \
             --base develop \
             --head "$BRANCH"
