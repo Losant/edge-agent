@@ -65,7 +65,7 @@ describe('Edge File Watch Manager', function() {
     await waitForTriggerCount(5);
 
     // on arm the file and directory removed triggers are reversed order
-    triggers.should.be.oneOf([
+    triggers.should.deepEqual([
       FiredTrigger({
         triggerId: 'anId4',
         triggerType: 'fileWatch',
@@ -163,109 +163,6 @@ describe('Edge File Watch Manager', function() {
               base: 'a',
               ext: '',
               name: 'a'
-            },
-            stats: { }
-          }
-        }
-      })
-    ], [
-      FiredTrigger({
-        triggerId: 'anId4',
-        triggerType: 'fileWatch',
-        payload: {
-          time: triggers[0].payload.time,
-          data: {
-            event: 'directoryAdded',
-            fullPath: path.resolve(tempDirPath, 'a'),
-            pathParts: {
-              dir: tempDirPath,
-              base: 'a',
-              ext: '',
-              name: 'a'
-            },
-            stats: {
-              createdAt: triggers[0].payload.data.stats.createdAt,
-              modifiedAt: triggers[0].payload.data.stats.modifiedAt,
-              size: triggers[0].payload.data.stats.size
-            }
-          }
-        }
-      }),
-      FiredTrigger({
-        triggerId: 'anId1',
-        triggerType: 'fileWatch',
-        payload: {
-          time: triggers[1].payload.time,
-          data: {
-            event: 'fileAdded',
-            fullPath: path.resolve(tempDirPath, 'a', 'hi.txt'),
-            pathParts: {
-              dir: path.resolve(tempDirPath, 'a'),
-              base: 'hi.txt',
-              ext: '.txt',
-              name: 'hi'
-            },
-            stats: {
-              createdAt: triggers[1].payload.data.stats.createdAt,
-              modifiedAt: triggers[1].payload.data.stats.modifiedAt,
-              size: triggers[1].payload.data.stats.size
-            }
-          }
-        }
-      }),
-      FiredTrigger({
-        triggerId: 'anId2',
-        triggerType: 'fileWatch',
-        payload: {
-          time: triggers[2].payload.time,
-          data: {
-            event: 'fileChanged',
-            fullPath: path.resolve(tempDirPath, 'a', 'hi.txt'),
-            pathParts: {
-              dir: path.resolve(tempDirPath, 'a'),
-              base: 'hi.txt',
-              ext: '.txt',
-              name: 'hi'
-            },
-            stats: {
-              createdAt: triggers[2].payload.data.stats.createdAt,
-              modifiedAt: triggers[2].payload.data.stats.modifiedAt,
-              size: triggers[2].payload.data.stats.size
-            }
-          }
-        }
-      }),
-      FiredTrigger({
-        triggerId: 'anId5',
-        triggerType: 'fileWatch',
-        payload: {
-          time: triggers[3].payload.time,
-          data: {
-            event: 'directoryRemoved',
-            fullPath: path.resolve(tempDirPath, 'a'),
-            pathParts: {
-              dir: tempDirPath,
-              base: 'a',
-              ext: '',
-              name: 'a'
-            },
-            stats: { }
-          }
-        }
-      }),
-      FiredTrigger({
-        triggerId: 'anId3',
-        triggerType: 'fileWatch',
-        payload: {
-          time: triggers[4].payload.time,
-          data: {
-            event: 'fileRemoved',
-            fullPath: path.resolve(tempDirPath, 'a', 'hi.txt'),
-            pathParts: {
-              dir: path.resolve(tempDirPath, 'a'),
-              base: 'hi.txt',
-              ext: '.txt',
-              name: 'hi'
             },
             stats: { }
           }
@@ -298,7 +195,6 @@ describe('Edge File Watch Manager', function() {
     await fs.remove(path.resolve(tempDirPath, 'a', 'hello.txt'));
     await fs.remove(path.resolve(tempDirPath, 'a'));
     await waitForTriggerCount(6);
-    // on arm the file and directory removed triggers are reversed order
     const expectedTriggers = [
       FiredTrigger({
         triggerId: 'anId1',
@@ -392,24 +288,6 @@ describe('Edge File Watch Manager', function() {
         triggerId: 'anId1',
         triggerType: 'fileWatch',
         payload: {
-          time: triggers[4].payload.time,
-          data: {
-            event: 'directoryRemoved',
-            fullPath: path.resolve(tempDirPath, 'a'),
-            pathParts: {
-              dir: tempDirPath,
-              base: 'a',
-              ext: '',
-              name: 'a'
-            },
-            stats: {}
-          }
-        }
-      }),
-      FiredTrigger({
-        triggerId: 'anId1',
-        triggerType: 'fileWatch',
-        payload: {
           time: triggers[5].payload.time,
           data: {
             event: 'fileRemoved',
@@ -423,10 +301,27 @@ describe('Edge File Watch Manager', function() {
             stats: {}
           }
         }
+      }),
+      FiredTrigger({
+        triggerId: 'anId1',
+        triggerType: 'fileWatch',
+        payload: {
+          time: triggers[4].payload.time,
+          data: {
+            event: 'directoryRemoved',
+            fullPath: path.resolve(tempDirPath, 'a'),
+            pathParts: {
+              dir: tempDirPath,
+              base: 'a',
+              ext: '',
+              name: 'a'
+            },
+            stats: {}
+          }
+        }
       })
     ];
     validateTriggers(expectedTriggers);
-
   });
 
   it('should trigger on file watch events with globs for *.js', async () => {
