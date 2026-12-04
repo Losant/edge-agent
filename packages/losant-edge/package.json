@@ -43,7 +43,7 @@
     "losant-rest": "github:Losant/losant-rest-js#v4.3.0",
     "losant-sandcastle": "workspace:*",
     "modbus-serial": "^8.0.25",
-    "mqtt": "^4.3.8",
+    "mqtt": "^5.17.0",
     "msgpack5": "^6.1.0",
     "nanoid": "^6.0.2",
     "net-snmp": "^3.29.3",

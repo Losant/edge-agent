@@ -123,6 +123,52 @@ const Gateway = (conf, stores) => {
       buildMqttOptions(conf, stores)
     );
 
+    // mqtt.js only drains new publish() calls once the entire offline-backlog replay
+    // from outgoingStore finishes (publish() queues behind `_storeProcessing` until the
+    // whole stream ends), so a large backlog can block fresh workflow data indefinitely.
+    // This is a known race with async stores like ours: https://github.com/mqttjs/MQTT.js/issues/2132
+    // While a replay is in progress, send straight to the wire instead of behind the
+    // replay queue, replicating the bit of bookkeeping publish() normally does first.
+    // _sendPacket still falls back to offline storage itself if we somehow aren't connected.
+    const originalPublish = client.publish.bind(client);
+    client.publish = (topic, payload, options, callback) => {
+      if (typeof options === 'function') {
+        callback = options;
+        options = {};
+      }
+      options = options || {};
+      if (!client.connected || !client._storeProcessing) {
+        return originalPublish(topic, payload, options, callback);
+      }
+      if (client._checkDisconnecting(callback)) { return client; }
+
+      const qos = options.qos || 0;
+      const packet = {
+        cmd: 'publish',
+        topic,
+        payload,
+        qos,
+        retain: options.retain || false,
+        dup: false,
+        messageId: 0
+      };
+      if (client.options.protocolVersion === 5) { packet.properties = options.properties; }
+
+      if (qos === 1 || qos === 2) {
+        const messageId = client._nextId();
+        if (messageId === null) {
+          // no message ids free right now, fall back to the normal replay queue
+          return originalPublish(topic, payload, options, callback);
+        }
+        packet.messageId = messageId;
+        client.outgoing[messageId] = { volatile: false, cmd: 'publish', cb: callback || client.noop };
+        client._sendPacket(packet, undefined, options.cbStorePut);
+      } else {
+        client._sendPacket(packet, callback, options.cbStorePut);
+      }
+      return client;
+    };
+
     client.on('message', async (topic, payload) => {
       const toTrigger = wildcardSubTopics.length ? mqttMatch(wildcardSubTopics, topic) : [];
       if (has(topic, subDict)) { toTrigger.push(topic); }
