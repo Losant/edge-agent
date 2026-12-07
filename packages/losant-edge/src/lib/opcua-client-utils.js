@@ -1,4 +1,4 @@
-import opcua from 'node-opcua';
+import * as opcua from 'node-opcua';
 import fs from 'fs-extra';
 import { tmpdir as makeTmpDir } from 'os';
 const tmpdir = makeTmpDir();
