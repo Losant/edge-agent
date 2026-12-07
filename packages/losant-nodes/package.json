@@ -20,8 +20,8 @@
     "./test/*.js": "./test/*.js"
   },
   "dependencies": {
-    "@aws-sdk/client-lambda": "^3.1182.0",
-    "@aws-sdk/client-sqs": "^3.1182.0",
+    "@aws-sdk/client-lambda": "^3.1185.0",
+    "@aws-sdk/client-sqs": "^3.1185.0",
     "@azure/data-tables": "13.3.0",
     "@azure/event-hubs": "^6.0.4",
     "@datadog/datadog-api-client": "^1.64.0",
@@ -43,10 +43,10 @@
     "google-auth-library": "^11.3.4",
     "googleapis": "^169.0.0",
     "htmlparser2": "^10.1.0",
-    "ioredis": "^6.1.0",
+    "ioredis": "^6.1.1",
     "is-base64": "^1.1.0",
     "is-my-json-valid": "github:Losant/is-my-json-valid#regex-lib-option",
-    "js-yaml": "^4.3.2",
+    "js-yaml": "^4.3.3",
     "json-stable-stringify": "^1.3.0",
     "jsonwebtoken": "^9.0.3",
     "knex": "^3.3.0",
@@ -56,7 +56,7 @@
     "losant-sandcastle": "workspace:*",
     "moment-timezone": "^0.6.6",
     "mongodb": "~7.1.1",
-    "mssql": "^12.8.3",
+    "mssql": "^12.8.4",
     "mysql": "~2.18.1",
     "nanoid": "^5.1.16",
     "omnibelt": "^4.1.0",
@@ -76,7 +76,7 @@
     "xml-js": "^1.6.11"
   },
   "devDependencies": {
-    "@aws-sdk/client-s3": "^3.1182.0",
+    "@aws-sdk/client-s3": "^3.1185.0",
     "aws-sdk-client-mock": "^4.1.0",
     "common-tags": "^1.8.2",
     "ftp-srv": "^4.6.3",
