@@ -3,6 +3,7 @@ import GoogleCloudStoragePutNode from '../src/google-storage-put-node.js';
 import errors from 'losant-nodejs-utils/src/errors.js';
 import { fakeGoogleCredentials as GCP_JWT_INFO } from 'losant-nodejs-utils/test/utils/testing-constants.js';
 import fs from 'fs-extra';
+import { sleep } from 'omnibelt';
 
 const baseConfig = {
   bucketNameTemplate: 'test-bucket',
@@ -22,14 +23,9 @@ describe('GoogleCloudStoragePutNode', () => {
     });
     it('should upload a file from a disk path', async () => {
       await fs.writeFile(diskPath, 'ABC');
-      nock('https://www.googleapis.com:443', { encodedQueryParams: true })
-        .post('/oauth2/v4/token')
-        .reply(200, ['1f8b0800000000000013ab564a4c4e4e2d2e8e2fc9cf4ecd53b252aa4c34b2d44b4bcc4ed58588e828a556146416a516c76702a58d4d2d2d7594c032f1259505a9400d4ea98945a9454ab50031448f984a000000'], [
-          'Content-Type',
-          'application/json; charset=UTF-8',
-          'Content-Encoding',
-          'gzip'
-        ]);
+      nock('https://oauth2.googleapis.com:443', { encodedQueryParams: true })
+        .post('/token')
+        .reply(200, { access_token: 'ya29.fake-token', expires_in: 3600, token_type: 'Bearer' }, ['Content-Type', 'application/json; charset=utf-8']);
 
       nock('https://storage.googleapis.com:443', { encodedQueryParams: true })
         .post('/upload/storage/v1/b/test-bucket/o')
@@ -88,14 +84,9 @@ describe('GoogleCloudStoragePutNode', () => {
     });
   });
   it('should upload a file from a stream', async () => {
-    nock('https://www.googleapis.com:443', { encodedQueryParams: true })
-      .post('/oauth2/v4/token')
-      .reply(200, ['1f8b0800000000000013ab564a4c4e4e2d2e8e2fc9cf4ecd53b252aa4c34b2d44b4bcc4ed58588e828a556146416a516c76702a58d4d2d2d7594c032f1259505a9400d4ea98945a9454ab50031448f984a000000'], [
-        'Content-Type',
-        'application/json; charset=UTF-8',
-        'Content-Encoding',
-        'gzip'
-      ]);
+    nock('https://oauth2.googleapis.com:443', { encodedQueryParams: true })
+      .post('/token')
+      .reply(200, { access_token: 'ya29.fake-token', expires_in: 3600, token_type: 'Bearer' }, ['Content-Type', 'application/json; charset=utf-8']);
 
     nock('https://storage.googleapis.com:443', { encodedQueryParams: true })
       .post('/upload/storage/v1/b/test-bucket/o')
@@ -112,14 +103,9 @@ describe('GoogleCloudStoragePutNode', () => {
   });
 
   it('should upload a file from a url', async () => {
-    nock('https://www.googleapis.com:443', { encodedQueryParams: true })
-      .post('/oauth2/v4/token')
-      .reply(200, ['1f8b0800000000000013ab564a4c4e4e2d2e8e2fc9cf4ecd53b252aa4c34b2d44b4bcc4ed58588e828a556146416a516c76702a58d4d2d2d7594c032f1259505a9400d4ea98945a9454ab50031448f984a000000'], [
-        'Content-Type',
-        'application/json; charset=UTF-8',
-        'Content-Encoding',
-        'gzip'
-      ]);
+    nock('https://oauth2.googleapis.com:443', { encodedQueryParams: true })
+      .post('/token')
+      .reply(200, { access_token: 'ya29.fake-token', expires_in: 3600, token_type: 'Bearer' }, ['Content-Type', 'application/json; charset=utf-8']);
 
     nock('https://example.com:443', { encodedQueryParams: true })
       .get('/')
@@ -140,14 +126,9 @@ describe('GoogleCloudStoragePutNode', () => {
   });
 
   it('should upload a file from a url with a project id passed in', async () => {
-    nock('https://www.googleapis.com:443', { encodedQueryParams: true })
-      .post('/oauth2/v4/token')
-      .reply(200, ['1f8b0800000000000013ab564a4c4e4e2d2e8e2fc9cf4ecd53b252aa4c34b2d44b4bcc4ed58588e828a556146416a516c76702a58d4d2d2d7594c032f1259505a9400d4ea98945a9454ab50031448f984a000000'], [
-        'Content-Type',
-        'application/json; charset=UTF-8',
-        'Content-Encoding',
-        'gzip'
-      ]);
+    nock('https://oauth2.googleapis.com:443', { encodedQueryParams: true })
+      .post('/token')
+      .reply(200, { access_token: 'ya29.fake-token', expires_in: 3600, token_type: 'Bearer' }, ['Content-Type', 'application/json; charset=utf-8']);
 
     nock('https://example.com:443', { encodedQueryParams: true })
       .get('/')
@@ -189,26 +170,28 @@ describe('GoogleCloudStoragePutNode', () => {
   });
 
   it('should correctly error when using a bad url', async () => {
-    nock('https://files.example.com:443', { encodedQueryParams: true })
+    nock('https://example.com:443', { encodedQueryParams: true })
       .get('/000000000000000000000000/Example/000000000000000000000000-deviceExport-1571785189245.csv')
       .reply(404, '<!doctype html>\n<html lang="en">\n<head>\n    <meta charset="utf-8">\n    <title>Page Not Found</title>\n    <meta name="viewport" content="width=device-width, initial-scale=1">\n    <style>\n\n        * {\n            line-height: 1.2;\n            margin: 0;\n        }\n\n        html {\n            color: #888;\n            display: table;\n            font-family: sans-serif;\n            height: 100%;\n            text-align: center;\n            width: 100%;\n        }\n\n        body {\n            display: table-cell;\n            vertical-align: middle;\n            margin: 2em auto;\n        }\n\n        h1 {\n            color: #555;\n            font-size: 2em;\n            font-weight: 400;\n        }\n\n        p {\n            margin: 0 auto;\n            width: 280px;\n        }\n\n        @media only screen and (max-width: 280px) {\n\n            body, p {\n                width: 95%;\n            }\n\n            h1 {\n                font-size: 1.5em;\n                margin: 0 0 0.3em;\n            }\n\n        }\n\n    </style>\n</head>\n<body>\n    <h1>Page Not Found</h1>\n    <p>Sorry, but the page you were trying to view does not exist.</p>\n</body>\n</html>\n<!-- IE needs 512+ bytes: https://blogs.msdn.microsoft.com/ieinternals/2010/08/18/friendly-http-error-pages/ -->');
 
     const result = await new GoogleCloudStoragePutNode('id', [[4]], {
       ...baseConfig,
-      fileUrlTemplate: 'https://files.example.com/000000000000000000000000/Example/000000000000000000000000-deviceExport-1571785189245.csv'
+      fileUrlTemplate: 'https://example.com/000000000000000000000000/Example/000000000000000000000000-deviceExport-1571785189245.csv'
     }).run({}, {});
     result[1].out.should.deepEqual({ error: 'Request failed with status code 404', success: false });
   });
 
   it('should correctly error when a timeout occurs on download', async () => {
-    nock('https://files.example.com:443', { encodedQueryParams: true })
+    nock('https://example.com:443', { encodedQueryParams: true })
       .get('/000000000000000000000000/Example/000000000000000000000000-deviceExport-1571785189245.csv')
-      .delay(500)
-      .reply(404, '<!doctype html>\n<html lang="en">\n<head>\n    <meta charset="utf-8">\n    <title>Page Not Found</title>\n    <meta name="viewport" content="width=device-width, initial-scale=1">\n    <style>\n\n        * {\n            line-height: 1.2;\n            margin: 0;\n        }\n\n        html {\n            color: #888;\n            display: table;\n            font-family: sans-serif;\n            height: 100%;\n            text-align: center;\n            width: 100%;\n        }\n\n        body {\n            display: table-cell;\n            vertical-align: middle;\n            margin: 2em auto;\n        }\n\n        h1 {\n            color: #555;\n            font-size: 2em;\n            font-weight: 400;\n        }\n\n        p {\n            margin: 0 auto;\n            width: 280px;\n        }\n\n        @media only screen and (max-width: 280px) {\n\n            body, p {\n                width: 95%;\n            }\n\n            h1 {\n                font-size: 1.5em;\n                margin: 0 0 0.3em;\n            }\n\n        }\n\n    </style>\n</head>\n<body>\n    <h1>Page Not Found</h1>\n    <p>Sorry, but the page you were trying to view does not exist.</p>\n</body>\n</html>\n<!-- IE needs 512+ bytes: https://blogs.msdn.microsoft.com/ieinternals/2010/08/18/friendly-http-error-pages/ -->');
+      .reply(async () => {
+        await sleep(500);
+        return [404, '<!doctype html>\n<html lang="en">\n<head>\n    <meta charset="utf-8">\n    <title>Page Not Found</title>\n    <meta name="viewport" content="width=device-width, initial-scale=1">\n    <style>\n\n        * {\n            line-height: 1.2;\n            margin: 0;\n        }\n\n        html {\n            color: #888;\n            display: table;\n            font-family: sans-serif;\n            height: 100%;\n            text-align: center;\n            width: 100%;\n        }\n\n        body {\n            display: table-cell;\n            vertical-align: middle;\n            margin: 2em auto;\n        }\n\n        h1 {\n            color: #555;\n            font-size: 2em;\n            font-weight: 400;\n        }\n\n        p {\n            margin: 0 auto;\n            width: 280px;\n        }\n\n        @media only screen and (max-width: 280px) {\n\n            body, p {\n                width: 95%;\n            }\n\n            h1 {\n                font-size: 1.5em;\n                margin: 0 0 0.3em;\n            }\n\n        }\n\n    </style>\n</head>\n<body>\n    <h1>Page Not Found</h1>\n    <p>Sorry, but the page you were trying to view does not exist.</p>\n</body>\n</html>\n<!-- IE needs 512+ bytes: https://blogs.msdn.microsoft.com/ieinternals/2010/08/18/friendly-http-error-pages/ -->'];
+      });
 
     const result = await new GoogleCloudStoragePutNode('id', [[4]], {
       ...baseConfig,
-      fileUrlTemplate: 'https://files.example.com/000000000000000000000000/Example/000000000000000000000000-deviceExport-1571785189245.csv'
+      fileUrlTemplate: 'https://example.com/000000000000000000000000/Example/000000000000000000000000-deviceExport-1571785189245.csv'
     }).run({ externalTimeout: 250 }, {});
     result[1].out.should.deepEqual({ error: { type: 'NodeTimeout', message: 'Timeout running Google Cloud Storage: Upload node' }, success: false });
   });
