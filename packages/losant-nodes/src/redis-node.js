@@ -114,7 +114,8 @@ const getRedisClient = function({
     // Disable reconnection entirely; error/end handlers clean up the cache entry.
     // Both of these are required to cover all reconnection cases
     retryStrategy: () => false,
-    reconnectOnError: false
+    reconnectOnError: false,
+    protocol: 2
   };
 
   let redis;

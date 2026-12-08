@@ -50,7 +50,8 @@ const RedisManager = () => {
       port,
       password,
       dropBufferSupport: true,
-      lazyConnect: true
+      lazyConnect: true,
+      protocol: 2
     });
 
     const errHandler = (err) => {
