@@ -1,5 +1,4 @@
-import typedError from 'error/typed.js';
-import { type, omit } from 'omnibelt';
+import { type } from 'omnibelt';
 
 // http response code reference:
 // 400 BAD REQUEST              401 UNAUTHORIZED                    402 PAYMENT REQUIRED
@@ -13,235 +12,233 @@ import { type, omit } from 'omnibelt';
 // 500 INTERNAL SERVER ERROR    501 NOT IMPLEMENTED                 502 BAD GATEWAY
 // 503 SERVICE UNAVAILABLE      504 GATEWAY TIMEOUT                 505 HTTP VERSION NOT SUPPORTED
 
-const Validation = typedError({
-  type: 'Validation',
-  statusCode: 400,
-  message: 'Validation Error'
+const createError = (errorType) => {
+  const result = new Error();
+  result.name = `${errorType}Error`;
+
+  Object.defineProperty(result, 'type', {
+    value: errorType,
+    enumerable: true,
+    writable: true,
+    configurable: true
+  });
+
+  return result;
+};
+
+const createTypedError = (defaults) => {
+  const { type: errorType, message: defaultMessage, ...restDefaults } = defaults;
+  return function(opts = {}) {
+    const result = createError(errorType);
+    result.fullType = opts.fullType || opts.type || errorType;
+    Object.assign(result, restDefaults, opts);
+    if (!result.fullType) {
+      result.fullType = result.type;
+    }
+    const messageToUse = opts.message || defaultMessage;
+    if (typeof messageToUse === 'function') {
+      result.message = messageToUse(result);
+    } else if (messageToUse) {
+      result.message = messageToUse;
+    }
+    return result;
+  };
+};
+
+const invalidType = createTypedError({
+  type: 'InvalidType',
+  message: ({ title = '', expectedType = '', actualType = '' }) =>
+    `Type of ${title} is invalid (expected ${expectedType} but got ${actualType})`
+});
+
+const invalidEnumValue = createTypedError({
+  type: 'InvalidEnumValue',
+  message: ({ field = '', allowedValues = '', actualValue = '' }) =>
+    `Unexpected value for field ${field} (expected one of ${allowedValues} but got ${actualValue})`
+});
+
+const rustCompilation = createTypedError({
+  type: 'RustCompilation',
+  message: 'Rust Compilation Error',
+  statusCode: 400
 });
 
 export default {
-  InvalidType: (args = {}) => {
+  InvalidType: function(args = {}) {
     const { value, ...restArgs } = args;
-
-    const InvalidTypeError = typedError({
-      type: 'InvalidType',
-      title: null,
-      expectedType: null,
-      actualType: null,
-      message: 'Type of {title} is invalid (expected {expectedType} but got {actualType})'
-    });
-
-    return InvalidTypeError({
+    return invalidType({
       ...restArgs,
       actualType: type(value)
     });
   },
 
-  InvalidEnumValue: (args = {}) => {
+  InvalidEnumValue: function(args = {}) {
     const { allowedValues = [], ...restArgs } = args;
-
-    const InvalidEnumValueError = typedError({
-      type: 'InvalidEnumValue',
-      field: null,
-      allowedValues: null,
-      actualValue: null,
-      message: 'Unexpected value for field {field} (expected one of {allowedValues} but got {actualValue})'
-    });
-
-    return InvalidEnumValueError({
+    return invalidEnumValue({
       ...restArgs,
       allowedValues: allowedValues.join('/')
     });
   },
 
-  InvalidJsonTemplate: typedError({
+  InvalidJsonTemplate: createTypedError({
     type: 'InvalidJson',
-    title: null,
-    message: '{title} template did not render to valid JSON',
+    message: ({ title = '' }) => `${title} template did not render to valid JSON`,
     statusCode: 400
   }),
 
-  InvalidJsonSource: typedError({
+  InvalidJsonSource: createTypedError({
     type: 'InvalidJson',
-    title: null,
-    message: 'Source did not contain valid JSON: {title}'
+    message: ({ title = '' }) => `Source did not contain valid JSON: ${title}`
   }),
 
-  InvalidYamlSource: typedError({
+  InvalidYamlSource: createTypedError({
     type: 'InvalidYaml',
-    title: null,
-    message: 'Source did not contain valid YAML: {title}'
+    message: ({ title = '' }) => `Source did not contain valid YAML: ${title}`
   }),
 
-  AuthenticationError: typedError({
+  AuthenticationError: createTypedError({
     type: 'Authentication',
-    title: null,
-    message: 'Authorization credentials are missing or invalid for node: {title}'
+    message: ({ title = '' }) => `Authorization credentials are missing or invalid for node: ${title}`
   }),
 
-  InfiniteLoop: typedError({
+  InfiniteLoop: createTypedError({
     type: 'InfiniteLoop',
-    title: null,
-    message: 'Workflow Reentrant Loop For {title}'
+    message: ({ title = '' }) => `Workflow Reentrant Loop For ${title}`
   }),
 
-  MissingField: typedError({
+  MissingField: createTypedError({
     type: 'MissingField',
-    title: null,
-    message: 'Missing {title}',
+    message: ({ title = '' }) => `Missing ${title}`,
     statusCode: 400
   }),
 
-  SlackError: typedError({
+  SlackError: createTypedError({
     type: 'Slack',
     message: 'Slack Error'
   }),
 
-  AWSLambdaError: typedError({
+  AWSLambdaError: createTypedError({
     type: 'AWSLambda',
     message: 'AWSLambda Error'
   }),
 
-  GeoError: typedError({
+  GeoError: createTypedError({
     type: 'Geo',
     message: 'Geo Error'
   }),
 
-  TooLarge: typedError({
+  TooLarge: createTypedError({
     type: 'TooLarge',
-    maximum: null,
-    size: null,
-    title:  null,
-    message: 'Size of {title} ({size}) is greater than maximum allowed ({maximum})',
+    message: ({ title = '', size = '', maximum = '' }) =>
+      `Size of ${title} (${size}) is greater than maximum allowed (${maximum})`,
     statusCode: 413
   }),
 
-  NodeTimeout: typedError({
+  NodeTimeout: createTypedError({
     type: 'NodeTimeout',
-    message: 'Timeout running {title} node',
-    title: null
+    message: ({ title = '' }) => `Timeout running ${title} node`
   }),
 
-  FlowTimeout: typedError({
+  FlowTimeout: createTypedError({
     type: 'FlowTimeout',
     message: 'Timeout running workflow'
   }),
 
-  CustomNodeTimeout: typedError({
+  CustomNodeTimeout: createTypedError({
     type: 'CustomNodeTimeout',
     message: 'Timeout running custom node'
   }),
 
-  NodeError: typedError({
+  NodeError: createTypedError({
     type: 'Node',
     message: 'Error running node'
   }),
 
-  CustomNodeError: typedError({
+  CustomNodeError: createTypedError({
     type: 'CustomNode',
     message: 'Error running custom node'
   }),
 
-  MissingNode: typedError({
+  MissingNode: createTypedError({
     type: 'MissingNode',
-    title: null,
-    message: 'Missing Node ID {title}'
+    message: ({ title = '' }) => `Missing Node ID ${title}`
   }),
 
-  UnknownNodeType: typedError({
+  UnknownNodeType: createTypedError({
     type: 'UnknownNodeType',
-    title: null,
-    message: 'Type {title} is not a known type of node'
+    message: ({ title = '' }) => `Type ${title} is not a known type of node`
   }),
 
-  WorkflowStorage: typedError({
+  WorkflowStorage: createTypedError({
     type: 'WorkflowStorage',
     message: 'Workflow Storage Error',
     statusCode: 400
   }),
 
-  NodeMaxRetryReached: typedError({
+  NodeMaxRetryReached: createTypedError({
     type: 'NodeMaxRetryReached',
-    message: 'Attempted to run {title} {times} times without success.'
+    message: ({ title = '', times = '' }) => `Attempted to run ${title} ${times} times without success.`
   }),
 
-  BadRequest: typedError({
+  BadRequest: createTypedError({
     type: 'BadRequest',
     message: 'Request was malformed',
     statusCode: 400
   }),
 
-  NotFound: typedError({
+  NotFound: createTypedError({
     type: 'NotFound',
-    message: '{title} was not found',
-    title: null,
+    message: ({ title = '' }) => `${title} was not found`,
     statusCode: 404
   }),
 
-  Unauthorized: typedError({
+  Unauthorized: createTypedError({
     type: 'Unauthorized',
     message: 'Unauthorized',
     statusCode: 401
   }),
 
-  Validation: (args = {}) => {
-    const { message } = args;
+  Validation: createTypedError({
+    type: 'Validation',
+    statusCode: 400,
+    message: 'Validation Error'
+  }),
 
-    const vError = Validation(omit([ 'message' ], args));
-    if (message) {
-      vError.message = message;
-    }
-    return vError;
-  },
-
-  JWTSign: typedError({
+  JWTSign: createTypedError({
     type: 'JWTSign',
     message: 'Token could not be signed',
     statusCode: 400
   }),
 
-  ExternalStorage: (args = {}) => {
-    const { storage, isServerError, isNotFoundError, message, possibleRegion } = args;
-    const errObj = {
-      type: 'ExternalStorage',
-      message: message || 'Storage Error',
-      storage,
-      isServerError,
-      isNotFoundError,
-      statusCode: 400
-    };
-    if (possibleRegion) {
-      errObj.possibleRegion = possibleRegion;
-    }
-    const sError = typedError(errObj);
-    return sError({});
-  },
+  ExternalStorage: createTypedError({
+    type: 'ExternalStorage',
+    message: 'Storage Error',
+    statusCode: 400
+  }),
 
-  UnsupportedNode: typedError({
+  UnsupportedNode: createTypedError({
     type: 'UnsupportedNode',
     statusCode: 405,
     message: 'Node not supported.'
   }),
 
-  UnserializablePayload: typedError({
+  UnserializablePayload: createTypedError({
     type: 'UnserializablePayload',
     statusCode: 400,
     message: 'Unserializable payload.'
   }),
 
-  RustCompilation: typedError({
-    type: 'RustCompilation',
-    message: 'Rust Compilation Error',
-    allErrors: [],
-    statusCode: 400
-  }),
+  RustCompilation: function({ allErrors = [], ...opts } = {}) {
+    return rustCompilation({ allErrors, ...opts });
+  },
+
   // only used in the throw error node
-  Thrown: typedError({
+  Thrown: createTypedError({
     type: 'Thrown',
     message: 'Unknown error from ThrowErrorNode'
   }),
 
-  ServiceUnavailable: typedError({
+  ServiceUnavailable: createTypedError({
     type: 'ServiceUnavailable',
     message: 'Service unavailable',
     statusCode: 503
