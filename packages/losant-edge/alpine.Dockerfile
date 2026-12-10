@@ -1,4 +1,4 @@
-FROM node:26.14.0-alpine3.24 AS builder
+FROM node:26.15.0-alpine3.24 AS builder
 
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME/bin:$PATH"
@@ -33,7 +33,7 @@ RUN pnpm rebuild --trust-lockfile classic-level
 RUN rm -rf pnpm-lock.yaml pnpm-workspace.yaml scripts
 
 # ok, now that things are built and installed, lets make the actual docker image
-FROM node:26.14.0-alpine3.24
+FROM node:26.15.0-alpine3.24
 ARG ROLLBAR_KEY
 VOLUME /data
 EXPOSE $WEBSERVER_PORT_DEFAULT
