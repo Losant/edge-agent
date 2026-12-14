@@ -16,7 +16,8 @@ const standardHeaders = {
   'content-security-policy': 'default-src \'none\'',
   'cache-control': 'no-cache, no-store, must-revalidate',
   'pragma': 'no-cache',
-  'connection': 'close'
+  'connection': 'keep-alive',
+  'keep-alive': 'timeout=5'
 };
 
 let webserver;
@@ -63,7 +64,7 @@ describe('Edge Webserver', function() {
             'accept': 'application/json, text/plain, */*',
             'user-agent': triggers[0].payload.data.headers['user-agent'],
             'host': 'localhost:45454',
-            'connection': 'close'
+            'connection': 'keep-alive'
           },
           query: { hi: 'bye' },
           body: undefined,
@@ -110,7 +111,7 @@ describe('Edge Webserver', function() {
         'accept': 'application/json, text/plain, */*',
         'user-agent': triggers[0].payload.data.headers['user-agent'],
         'host': 'localhost:45454',
-        'connection': 'close'
+        'connection': 'keep-alive'
       },
       query: {},
       body: undefined,
@@ -193,7 +194,7 @@ describe('Edge Webserver', function() {
               'accept': 'application/json, text/plain, */*',
               'user-agent': triggers[0].payload.data.headers['user-agent'],
               'host': 'localhost:45454',
-              'connection': 'close'
+              'connection': 'keep-alive'
             },
             query: {},
             body: undefined,
@@ -259,7 +260,7 @@ describe('Edge Webserver', function() {
             'user-agent': triggers[0].payload.data.headers['user-agent'],
             'content-length': '15',
             'host': 'localhost:45454',
-            'connection': 'close'
+            'connection': 'keep-alive'
           },
           query: {},
           body: { blah: 'blah' },
@@ -279,6 +280,85 @@ describe('Edge Webserver', function() {
       'content-length': '1',
       'date': response.headers.date
     });
+  });
+
+  it('should send a Buffer body as raw bytes, unmodified', async () => {
+    webserver = Webserver({ port: 45454 });
+    // Deliberately includes bytes >= 0x80 - these are exactly the bytes that get corrupted
+    // (expanded via UTF-8 re-encoding) if a Buffer body is ever coerced through a string first.
+    const rawBytes = Buffer.from([0x1f, 0x8b, 0x08, 0x00, 0x91, 0x3c, 0xe2, 0x6a, 0x00, 0x03, 0xed, 0x92, 0xc1, 0xff, 0x00]);
+    await webserver.initialize([{ triggerId: 'request' }], async (triggerFire) => {
+      await sleep(0);
+      webserver.flowResponse(triggerFire.payload.data.replyId, {
+        body: rawBytes,
+        headers: [{ key: 'content-type', value: 'application/octet-stream' }],
+        responseCode: 200
+      });
+    });
+
+    const response = await axios({
+      url: 'http://localhost:45454/bin',
+      method: 'get',
+      responseType: 'arraybuffer',
+      headers: {
+        'Accept-Encoding': false
+      }
+    });
+
+    response.status.should.deepEqual(200);
+    Buffer.compare(Buffer.from(response.data), rawBytes).should.equal(0);
+    response.headers.toJSON()['content-length'].should.equal(String(rawBytes.length));
+  });
+
+  it('should send a Readable stream body by piping it, unmodified', async () => {
+    webserver = Webserver({ port: 45454 });
+    const fixturePath = path.resolve(import.meta.dirname, '__fixtures__', 'weights.bin');
+    const expected = await fs.readFile(fixturePath);
+    await webserver.initialize([{ triggerId: 'request' }], async (triggerFire) => {
+      await sleep(0);
+      webserver.flowResponse(triggerFire.payload.data.replyId, {
+        body: fs.createReadStream(fixturePath),
+        headers: [{ key: 'content-type', value: 'application/octet-stream' }],
+        responseCode: 200
+      });
+    });
+
+    const response = await axios({
+      url: 'http://localhost:45454/bin',
+      method: 'get',
+      responseType: 'arraybuffer',
+      headers: {
+        'Accept-Encoding': false
+      }
+    });
+
+    response.status.should.deepEqual(200);
+    Buffer.compare(Buffer.from(response.data), expected).should.equal(0);
+  });
+
+  it('should convert a bodyPath into a stream and use it as the response body', async () => {
+    webserver = Webserver({ port: 45454 });
+    const fixturePath = path.resolve(import.meta.dirname, '__fixtures__', 'weights.bin');
+    const expected = await fs.readFile(fixturePath);
+    await webserver.initialize([{ triggerId: 'request' }], async (triggerFire) => {
+      await sleep(0);
+      webserver.flowResponse(triggerFire.payload.data.replyId, {
+        headers: [{ key: 'content-type', value: 'application/octet-stream' }],
+        responseCode: 200
+      }, { bodyPath: fixturePath });
+    });
+
+    const response = await axios({
+      url: 'http://localhost:45454/bin',
+      method: 'get',
+      responseType: 'arraybuffer',
+      headers: {
+        'Accept-Encoding': false
+      }
+    });
+
+    response.status.should.deepEqual(200);
+    Buffer.compare(Buffer.from(response.data), expected).should.equal(0);
   });
 
   it('should error with bad basic auth', async () => {
@@ -381,7 +461,7 @@ describe('Edge Webserver', function() {
             'accept': 'application/json, text/plain, */*',
             'user-agent': triggers[0].payload.data.headers['user-agent'],
             'host': 'localhost:45454',
-            'connection': 'close'
+            'connection': 'keep-alive'
           },
           query: { hi: 'SSL' },
           body: undefined,
