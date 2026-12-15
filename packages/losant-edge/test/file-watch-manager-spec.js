@@ -288,7 +288,7 @@ describe('Edge File Watch Manager', function() {
         triggerId: 'anId1',
         triggerType: 'fileWatch',
         payload: {
-          time: triggers[5].payload.time,
+          time: triggers[4].payload.time,
           data: {
             event: 'fileRemoved',
             fullPath: path.resolve(tempDirPath, 'a', 'hello.txt'),
@@ -306,7 +306,7 @@ describe('Edge File Watch Manager', function() {
         triggerId: 'anId1',
         triggerType: 'fileWatch',
         payload: {
-          time: triggers[4].payload.time,
+          time: triggers[5].payload.time,
           data: {
             event: 'directoryRemoved',
             fullPath: path.resolve(tempDirPath, 'a'),
