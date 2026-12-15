@@ -21,6 +21,7 @@ overrides:
   '@tensorflow/tfjs-node>tar': ^7.5.19 # CVE-2026-59873
   '@mapbox/node-pre-gyp>tar': ^7.5.19 # CVE-2026-59873
   '@jsforce/jsforce-node>csv-parse': ^7.0.2 # ensure csv-parse v7 for jsforce-node - CJS require() works: v7.0.2 ships both ESM and CJS builds with proper require/import conditions in its exports map, The API jsforce uses is unchanged
+  omnibelt: github:Losant/omnibelt#esm-conversion
 
 allowBuilds:
   '@serialport/bindings-cpp': true

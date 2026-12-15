@@ -1,4 +1,4 @@
-import { type } from 'omnibelt';
+import { createTypedError, type } from 'omnibelt';
 
 // http response code reference:
 // 400 BAD REQUEST              401 UNAUTHORIZED                    402 PAYMENT REQUIRED
@@ -11,39 +11,6 @@ import { type } from 'omnibelt';
 //
 // 500 INTERNAL SERVER ERROR    501 NOT IMPLEMENTED                 502 BAD GATEWAY
 // 503 SERVICE UNAVAILABLE      504 GATEWAY TIMEOUT                 505 HTTP VERSION NOT SUPPORTED
-
-const createError = (errorType) => {
-  const result = new Error();
-  result.name = `${errorType}Error`;
-
-  Object.defineProperty(result, 'type', {
-    value: errorType,
-    enumerable: true,
-    writable: true,
-    configurable: true
-  });
-
-  return result;
-};
-
-const createTypedError = (defaults) => {
-  const { type: errorType, message: defaultMessage, ...restDefaults } = defaults;
-  return function(opts = {}) {
-    const result = createError(errorType);
-    result.fullType = opts.fullType || opts.type || errorType;
-    Object.assign(result, restDefaults, opts);
-    if (!result.fullType) {
-      result.fullType = result.type;
-    }
-    const messageToUse = opts.message || defaultMessage;
-    if (typeof messageToUse === 'function') {
-      result.message = messageToUse(result);
-    } else if (messageToUse) {
-      result.message = messageToUse;
-    }
-    return result;
-  };
-};
 
 const invalidType = createTypedError({
   type: 'InvalidType',

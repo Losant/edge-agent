@@ -1,35 +1,4 @@
-const createError = (type) => {
-  const result = new Error();
-  result.name = `${type}Error`;
-
-  Object.defineProperty(result, 'type', {
-    value: type,
-    enumerable: true,
-    writable: true,
-    configurable: true
-  });
-
-  return result;
-};
-
-const createTypedError = (defaults) => {
-  const { type, message: defaultMessage, ...restDefaults } = defaults;
-  return function(opts = {}) {
-    const result = createError(type);
-    result.fullType = opts.fullType || opts.type || type;
-    Object.assign(result, restDefaults, opts);
-    if (!result.fullType) {
-      result.fullType = result.type;
-    }
-    const messageToUse = opts.message || defaultMessage;
-    if (typeof messageToUse === 'function') {
-      result.message = messageToUse(result);
-    } else if (messageToUse) {
-      result.message = messageToUse;
-    }
-    return result;
-  };
-};
+import { createTypedError } from 'omnibelt';
 
 export default {
   ExpressionError: createTypedError({
