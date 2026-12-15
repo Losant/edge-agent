@@ -20,11 +20,11 @@
     "./test/*.js": "./test/*.js"
   },
   "dependencies": {
-    "@aws-sdk/client-lambda": "^3.1186.0",
-    "@aws-sdk/client-sqs": "^3.1186.0",
+    "@aws-sdk/client-lambda": "^3.1189.0",
+    "@aws-sdk/client-sqs": "^3.1189.0",
     "@azure/data-tables": "13.3.0",
     "@azure/event-hubs": "^6.0.4",
-    "@datadog/datadog-api-client": "^1.64.0",
+    "@datadog/datadog-api-client": "^1.65.0",
     "@google-cloud/pubsub": "^6.5.0",
     "@ioredis/commands": "^1.11.0",
     "@jsforce/jsforce-node": "^3.13.4",
@@ -64,10 +64,10 @@
     "pem": "^1.14.8",
     "pg": "^8.23.1",
     "phone": "^3.1.75",
-    "qs": "^6.17.1",
+    "qs": "^6.17.2",
     "reflect-metadata": "^0.2.2",
     "retry": "^0.13.1",
-    "snowflake-sdk": "^3.4.1",
+    "snowflake-sdk": "^3.5.0",
     "ssh2-sftp-client": "^12.1.1",
     "timezonecomplete": "^5.15.1",
     "twilio": "^5.13.1",
@@ -76,7 +76,7 @@
     "xml-js": "^1.6.11"
   },
   "devDependencies": {
-    "@aws-sdk/client-s3": "^3.1186.0",
+    "@aws-sdk/client-s3": "^3.1189.0",
     "aws-sdk-client-mock": "^4.1.0",
     "common-tags": "^1.8.2",
     "ftp-srv": "^4.6.3",
