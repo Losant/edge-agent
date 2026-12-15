@@ -11,7 +11,7 @@
   "main": "src/index.js",
   "type": "module",
   "engines": {
-    "node": "26.14.0"
+    "node": "26.15.0"
   },
   "exports": {
     ".": "./src/index.js",
@@ -24,6 +24,6 @@
     "length-prefixed-stream": "^2.0.0",
     "losant-nodejs-utils": "workspace:*",
     "omnibelt": "^4.1.0",
-    "yargs": "^18.2.0"
+    "yargs": "^18.2.1"
   }
 }
