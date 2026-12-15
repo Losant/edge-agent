@@ -574,8 +574,8 @@ importers:
         specifier: ^11.4.0
         version: 11.4.0(supports-color@8.1.1)
       googleapis:
-        specifier: ^190.0.0
-        version: 190.0.0(supports-color@8.1.1)
+        specifier: ^191.0.0
+        version: 191.0.0(supports-color@8.1.1)
       htmlparser2:
         specifier: ^10.1.0
         version: 10.1.0
@@ -3028,12 +3028,12 @@ packages:
   google-protobuf@3.21.4:
     resolution: {integrity: sha512-MnG7N936zcKTco4Jd2PX2U96Kf9PxygAPKBug+74LHzmHXmceN16MmRcdgZv+DGef/S9YvQAfRsNCn4cjf9yyQ==}
 
-  googleapis-common@9.3.1:
-    resolution: {integrity: sha512-wtv/e7JYgmtpIPcSez2EFD/Wx49DPsRX2rj15D7hTwc7tDsP82dcwoX/I4+zE38mu6S9PcghizzzADLf+ZMunA==}
+  googleapis-common@9.4.0:
+    resolution: {integrity: sha512-Yg3FENeyMgm6QId1ApyWASnsC55Bl8ia9NnB1Lrp/yqjUlSUlNCCREBlPalzN7J61kyQzXgaM+XUrkTACZbE4w==}
     engines: {node: '>=22'}
 
-  googleapis@190.0.0:
-    resolution: {integrity: sha512-/1dTKpv9epj6RPMsrlKdyNtby1flh+d39rCWYCU+6bY4RHgZUPYB+B9cRKYsBqqTWyfBkHum0NCthIWJROcUjw==}
+  googleapis@191.0.0:
+    resolution: {integrity: sha512-Zf0oyCPWJAk3x0BWamOnlwp5BVNIaE2BNlxq0M4wNgCy0F6YbPj+8cl6xc7EdFsf/SKmO52S9Juo9jNahAuI1Q==}
     engines: {node: '>=22.0.0'}
 
   gopd@1.2.0:
@@ -8050,7 +8050,7 @@ snapshots:
   google-protobuf@3.21.4:
     optional: true
 
-  googleapis-common@9.3.1(supports-color@8.1.1):
+  googleapis-common@9.4.0(supports-color@8.1.1):
     dependencies:
       extend: 3.0.2
       gaxios: 8.4.0(supports-color@8.1.1)
@@ -8061,10 +8061,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  googleapis@190.0.0(supports-color@8.1.1):
+  googleapis@191.0.0(supports-color@8.1.1):
     dependencies:
       google-auth-library: 11.4.0(supports-color@8.1.1)
-      googleapis-common: 9.3.1(supports-color@8.1.1)
+      googleapis-common: 9.4.0(supports-color@8.1.1)
     transitivePeerDependencies:
       - supports-color
 
