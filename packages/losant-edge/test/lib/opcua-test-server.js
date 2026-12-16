@@ -1,4 +1,4 @@
-import opcua from 'node-opcua';
+import * as opcua from 'node-opcua';
 import { cleanOpcuaClients } from '../../src/lib/opcua-client-utils.js';
 
 let timeValueSource = 1;
