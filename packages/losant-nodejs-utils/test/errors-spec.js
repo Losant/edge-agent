@@ -89,28 +89,12 @@ describe('Node.js Utils Errors', () => {
     err.message.should.equal('S3 failed');
   });
 
-  it('RustCompilation error', () => {
-    const err = errors.RustCompilation();
-    err.should.be.an.instanceOf(Error);
-    err.name.should.equal('RustCompilationError');
-    err.type.should.equal('RustCompilation');
-    err.allErrors.should.deepEqual([]);
-
-    const errWithErrors = errors.RustCompilation({ allErrors: ['compile error 1'] });
-    errWithErrors.allErrors.should.deepEqual(['compile error 1']);
-  });
-
   it('works with new keyword', () => {
     const err = new errors.GeoError({ message: 'Error calculating coordinate distance.' });
     err.should.be.an.instanceOf(Error);
     err.name.should.equal('GeoError');
     err.type.should.equal('Geo');
     err.message.should.equal('Error calculating coordinate distance.');
-
-    const rustErr = new errors.RustCompilation();
-    rustErr.should.be.an.instanceOf(Error);
-    rustErr.name.should.equal('RustCompilationError');
-    rustErr.allErrors.should.deepEqual([]);
 
     const typeErr = new errors.InvalidType({ title: 'foo', expectedType: 'String', value: 123 });
     typeErr.should.be.an.instanceOf(Error);

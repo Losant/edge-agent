@@ -24,12 +24,6 @@ const invalidEnumValue = createTypedError({
     `Unexpected value for field ${field} (expected one of ${allowedValues} but got ${actualValue})`
 });
 
-const rustCompilation = createTypedError({
-  type: 'RustCompilation',
-  message: 'Rust Compilation Error',
-  statusCode: 400
-});
-
 export default {
   InvalidType: function(args = {}) {
     const { value, ...restArgs } = args;
@@ -194,10 +188,6 @@ export default {
     statusCode: 400,
     message: 'Unserializable payload.'
   }),
-
-  RustCompilation: function({ allErrors = [], ...opts } = {}) {
-    return rustCompilation({ allErrors, ...opts });
-  },
 
   // only used in the throw error node
   Thrown: createTypedError({
