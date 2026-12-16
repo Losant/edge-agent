@@ -11,7 +11,7 @@ import {
   removeMonitoredItem,
   cleanOpcuaClients
 } from './lib/opcua-client-utils.js';
-import opcua from 'node-opcua';
+import * as opcua from 'node-opcua';
 
 const stateDefault = () => ({
   onOpcuaFire: null,

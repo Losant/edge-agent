@@ -51,6 +51,7 @@ ENV CONF_PATH_DEFAULT="/etc/losant/losant-edge-agent-config.toml" \
   NODE_OPTIONS="--no-network-family-autoselection --openssl-legacy-provider --dns-result-order=ipv4first" \
   NODE_EXTRA_CA_CERTS="/etc/ssl/certs/ca-certificates.crt" \
   NODEOPCUA_LOG_LEVEL="0" \
+  NODE_OPCUA_AUTO_ACCEPT_CERTS="true" \
   SNOWFLAKE_DISABLE_PLATFORM_DETECTION="true" \
   PATH="/home/losant/.config/npm/bin:${PATH}" \
   NODE_PATH="/home/losant/.config/yarn/global/node_modules:/home/losant/.config/npm/lib/node_modules" \

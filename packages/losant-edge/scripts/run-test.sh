@@ -17,6 +17,7 @@ export MQTT_RECONNECT_VARIABILITY=5000
 export MQTT_CONNECT_TIMEOUT=5000
 export TZ=UTC
 export NODEOPCUA_LOG_LEVEL=0
+export NODE_OPCUA_AUTO_ACCEPT_CERTS=true
 export MOSQUITTO_HOST="${MOSQUITTO_HOST:-localhost}"
 # snowflake-sdk >= 2.4.1 probes cloud metadata endpoints (169.254.169.254, metadata.google.internal)
 # as a side effect of being imported. On a host where those answer (e.g. GCP CI), the aborted probe
