@@ -191,7 +191,6 @@ overrides:
   '@tensorflow/tfjs-node>tar': ^7.5.19
   '@mapbox/node-pre-gyp>tar': ^7.5.19
   '@jsforce/jsforce-node>csv-parse': ^7.0.2
-  omnibelt: github:Losant/omnibelt#esm-conversion
 
 pnpmfileChecksum: sha256-XQu9PBe4dRiaRTXT5E8DydfYoW/IOyzoMKBWxaYOn2M=
 
@@ -329,8 +328,8 @@ importers:
         specifier: ^1.0.9
         version: 1.0.9
       omnibelt:
-        specifier: github:Losant/omnibelt#esm-conversion
-        version: https://codeload.github.com/Losant/omnibelt/tar.gz/dce4e32f86506d9e6413822e6b035d8eb9e95aa7
+        specifier: ^5.0.0
+        version: 5.0.0
       pem:
         specifier: ^1.14.8
         version: 1.14.8
@@ -400,8 +399,8 @@ importers:
         specifier: github:nherment/node-nmea#07d805d
         version: https://codeload.github.com/nherment/node-nmea/tar.gz/07d805d4a7bcb1e73909c7bd90901c2b90c3ffe4
       omnibelt:
-        specifier: github:Losant/omnibelt#esm-conversion
-        version: https://codeload.github.com/Losant/omnibelt/tar.gz/dce4e32f86506d9e6413822e6b035d8eb9e95aa7
+        specifier: ^5.0.0
+        version: 5.0.0
       qs:
         specifier: ^6.17.1
         version: 6.17.1
@@ -478,8 +477,8 @@ importers:
         specifier: ^3.1.0
         version: 3.1.0
       omnibelt:
-        specifier: github:Losant/omnibelt#esm-conversion
-        version: https://codeload.github.com/Losant/omnibelt/tar.gz/dce4e32f86506d9e6413822e6b035d8eb9e95aa7
+        specifier: ^5.0.0
+        version: 5.0.0
       qs:
         specifier: ^6.17.1
         version: 6.17.1
@@ -623,8 +622,8 @@ importers:
         specifier: ^5.1.16
         version: 5.1.16
       omnibelt:
-        specifier: github:Losant/omnibelt#esm-conversion
-        version: https://codeload.github.com/Losant/omnibelt/tar.gz/dce4e32f86506d9e6413822e6b035d8eb9e95aa7
+        specifier: ^5.0.0
+        version: 5.0.0
       particle-api-js:
         specifier: ^11.1.7
         version: 11.1.7
@@ -699,8 +698,8 @@ importers:
         specifier: workspace:*
         version: link:../losant-nodejs-utils
       omnibelt:
-        specifier: github:Losant/omnibelt#esm-conversion
-        version: https://codeload.github.com/Losant/omnibelt/tar.gz/dce4e32f86506d9e6413822e6b035d8eb9e95aa7
+        specifier: ^5.0.0
+        version: 5.0.0
       yargs:
         specifier: ^18.2.1
         version: 18.2.1
@@ -3891,9 +3890,8 @@ packages:
   obliterator@2.0.5:
     resolution: {integrity: sha512-42CPE9AhahZRsMNslczq0ctAEtqk8Eka26QofnqC346BZdHDySk3LWka23LI7ULIw11NmltpiLagIq8gBozxTw==}
 
-  omnibelt@https://codeload.github.com/Losant/omnibelt/tar.gz/dce4e32f86506d9e6413822e6b035d8eb9e95aa7:
-    resolution: {gitHosted: true, integrity: sha512-NMWFcVEN7PqkdTB7ji5Zli3yH4DA34heyVGDeZQC+wCL7hRcdAhkkfEnK7Gd5uVEiL95OwVu5apccrhoBxcNnA==, tarball: https://codeload.github.com/Losant/omnibelt/tar.gz/dce4e32f86506d9e6413822e6b035d8eb9e95aa7}
-    version: 5.0.0
+  omnibelt@5.0.0:
+    resolution: {integrity: sha512-KHXcNxASt43G+8Aw3DxrQd6kjASQkkqABpZ8rlS+nQWT6yiFmpr63IL6r02KSTZJwSg3YR5mSdK2f4mC6r5llA==}
     engines: {node: '>=22'}
 
   once@1.4.0:
@@ -9321,7 +9319,7 @@ snapshots:
 
   obliterator@2.0.5: {}
 
-  omnibelt@https://codeload.github.com/Losant/omnibelt/tar.gz/dce4e32f86506d9e6413822e6b035d8eb9e95aa7:
+  omnibelt@5.0.0:
     dependencies:
       lodash: 4.18.1
       ramda: 0.32.0
