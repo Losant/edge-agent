@@ -1,35 +1,33 @@
-import typedError from 'error/typed.js';
+import { createTypedError } from 'omnibelt';
 
 export default {
-  ExpressionError: typedError({
+  ExpressionError: createTypedError({
     type: 'Expression',
     message: 'Expression Error'
   }),
 
-  InvalidTemplate: typedError({
+  InvalidTemplate: createTypedError({
     type: 'InvalidTemplate',
     message: 'Invalid Template'
   }),
 
-  InvalidPayloadPath: typedError({
+  InvalidPayloadPath: createTypedError({
     type: 'InvalidPayloadPath',
-    message: 'Invalid Payload Path: {path}',
-    path: null
+    message: ({ path = '' }) => `Invalid Payload Path: ${path}`
   }),
 
-  PayloadPathMismatch: typedError({
+  PayloadPathMismatch: createTypedError({
     type: 'PayloadPathMismatch',
     message: 'Given path is not valid for payload'
   }),
 
-  InvalidView: typedError({
+  InvalidView: createTypedError({
     type: 'InvalidView',
     message: 'Invalid View'
   }),
 
-  ViewRenderTimeout: typedError({
+  ViewRenderTimeout: createTypedError({
     type: 'ViewRenderTimeout',
     message: 'Timeout rendering view'
   })
-
 };

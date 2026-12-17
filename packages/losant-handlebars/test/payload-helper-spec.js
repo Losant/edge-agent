@@ -700,7 +700,7 @@ describe('PayloadHelper', () => {
     should(payloadHelper.isValidTemplate('{{a}}', { returnError: true })).equal(null);
     payloadHelper.isValidTemplate('{{{a}}', { returnError: true }).should.match({
       name: 'InvalidTemplateError',
-      message: 'Parse error on line 1:\n{{a}\n----^',
+      message: 'Parse error on line 1:\n{{{a}}\n----^',
       details: {
         token: 'CLOSE',
         expected: [
