@@ -159,7 +159,10 @@ describe('MQTT Client Manager', () => {
       subscribe: sinon.spy(),
       end: sinon.spy((force, cb) => cb())
     });
-    sinon.stub(mqtt, 'connect').returns(client);
+    // mqtt v5's default export only exposes `connect` through a non-configurable getter
+    // (an artifact of its CJS/ESM interop); the real, stubbable function lives one level
+    // deeper on `mqtt.default`, which the getter reads through to live.
+    sinon.stub(mqtt.default, 'connect').returns(client);
 
     mqttClientManager = MqttClientManager({
       configName1: {
@@ -183,7 +186,7 @@ describe('MQTT Client Manager', () => {
     ], async () => {});
     client.emit('connect');
 
-    mqtt.connect.firstCall.args.should.deepEqual([{
+    mqtt.default.connect.firstCall.args.should.deepEqual([{
       rejectUnauthorized: true,
       clientId: `${PLATFORM_TOPIC_BASE}_123412341234123412341234`,
       protocol: 'mqtts',

@@ -152,17 +152,23 @@ const MqttClientManager = (tomlConfigMap = {}, deviceId) => {
         clientWrapper.client.on('message', clientWrapper.onMessage);
         if (clientWrapper.config.subscriptions.length) {
           clientWrapper.client.subscribe(clientWrapper.config.subscriptions, { qos: 1 }, (error, result) => {
-            if (error) {
+            // MQTT 5: if any single topic in a multi-topic SUBSCRIBE is denied, mqtt.js now
+            // rejects the whole batch instead of resolving with a per-topic granted array.
+            // The original SUBACK is still attached to the error, so recover per-topic
+            // results from there instead of treating it as one blanket failure.
+            const granted = error ? error.packet?.granted : result.map((sub) => sub.qos);
+            const topics = error ? clientWrapper.config.subscriptions : result.map((sub) => sub.topic);
+            if (!granted || granted.length !== topics.length) {
               logger.warn(`MQTT Client (${clientWrapper.config.name}) failed to subscribe:`, error);
-            } else {
-              result.forEach((sub) => {
-                if (sub.qos === FAILED_SUBSCRIBE_QOS) {
-                  logger.warn(`MQTT Client (${clientWrapper.config.name}) failed to subscribe to topic '${sub.topic}'`);
-                } else {
-                  logger.info(`MQTT Client (${clientWrapper.config.name}) subscribed to topic '${sub.topic}'`);
-                }
-              });
+              return;
             }
+            topics.forEach((topic, i) => {
+              if (granted[i] === FAILED_SUBSCRIBE_QOS) {
+                logger.warn(`MQTT Client (${clientWrapper.config.name}) failed to subscribe to topic '${topic}'`);
+              } else {
+                logger.info(`MQTT Client (${clientWrapper.config.name}) subscribed to topic '${topic}'`);
+              }
+            });
           });
         }
         clientWrapper.isSubscribed = true;
